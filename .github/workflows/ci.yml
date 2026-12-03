@@ -174,7 +174,7 @@ jobs:
       - name: Stack logs
         if: failure()
         run: docker compose -f docker-compose.prod.yml -f docker-compose.prod.local.yml --env-file .env.prod.local logs --tail=300
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-results
