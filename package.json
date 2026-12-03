@@ -63,7 +63,7 @@
     "@types/react-dom": "19.3.0",
     "eslint": "9.39.5",
     "eslint-config-next": "16.4.6",
-    "prisma": "6.19.3",
+    "prisma": "7.10.1",
     "tailwindcss": "4.3.5",
     "tsup": "9.0.0",
     "tsx": "4.23.15",
