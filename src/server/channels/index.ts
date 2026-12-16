@@ -15,7 +15,7 @@ export function getAdapter(channel: Channel): ChannelAdapter {
   let adapter: ChannelAdapter;
   switch (channel) {
     case "WHATSAPP":
-      adapter = env.providers.whatsapp === "real" ? new WhatsAppCloudAdapter() : new FakeWhatsAppAdapter();
+      adapter = env.FEATURE_WHATSAPP && env.providers.whatsapp === "real" ? new WhatsAppCloudAdapter() : new FakeWhatsAppAdapter();
       break;
     case "INSTAGRAM":
       adapter = env.FEATURE_INSTAGRAM && env.providers.instagram === "real" ? new InstagramAdapter() : new FakeInstagramAdapter();
@@ -30,9 +30,10 @@ export function getAdapter(channel: Channel): ChannelAdapter {
   return adapter;
 }
 
-/** Instagram sends are possible only with the flag on (or in dev, through the fake). */
+/** Instagram/WhatsApp sends are possible only with their flag on (or in dev, through the fake). */
 export function channelEnabled(channel: Channel): boolean {
   if (channel === "INSTAGRAM") return env.FEATURE_INSTAGRAM || !env.isProd;
+  if (channel === "WHATSAPP") return env.FEATURE_WHATSAPP || !env.isProd;
   if (channel === "SANDBOX") return env.FEATURE_SANDBOX;
   return channel !== "EMAIL";
 }

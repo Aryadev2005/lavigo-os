@@ -55,6 +55,10 @@ const schema = z.object({
   IG_ACCOUNT_ID: optionalString,
   IG_ACCESS_TOKEN: optionalString,
   FEATURE_INSTAGRAM: boolString,
+  /** Default on. Set false to run production without WhatsApp (no keys needed, webhook 404s, sends blocked). */
+  FEATURE_WHATSAPP: z
+    .preprocess(emptyToUndefined, z.enum(["true", "false", "1", "0"]).optional())
+    .transform((v) => v !== "false" && v !== "0"),
   /**
    * Production demo only: allow the fake adapters (WhatsApp, Razorpay, SMTP, storage) for any
    * provider whose keys are unset, instead of refusing to boot. Never set on a real deployment.
@@ -129,7 +133,7 @@ export function parseEnv(source: Record<string, string | undefined> = process.en
 
   for (const [provider, keys] of Object.entries(PROVIDER_KEYS) as [Provider, readonly (keyof RawEnv)[]][]) {
     const allSet = keys.every(has);
-    if (provider === "instagram" && !raw.FEATURE_INSTAGRAM) {
+    if ((provider === "instagram" && !raw.FEATURE_INSTAGRAM) || (provider === "whatsapp" && !raw.FEATURE_WHATSAPP)) {
       providers[provider] = allSet ? "real" : "fake";
       continue;
     }
