@@ -78,3 +78,12 @@ describe("FEATURE_WHATSAPP=false", () => {
     expect(() => parseEnv(rest)).toThrow(/META_APP_SECRET/);
   });
 });
+
+describe("FEATURE_RAZORPAY=false", () => {
+  it("boots in production without Razorpay keys; other providers stay strict", () => {
+    const { RAZORPAY_KEY_ID: _a, RAZORPAY_KEY_SECRET: _b, RAZORPAY_WEBHOOK_SECRET: _c, ...rest } = PROD;
+    expect(parseEnv({ ...rest, FEATURE_RAZORPAY: "false" }).FEATURE_RAZORPAY).toBe(false);
+    expect(() => parseEnv({ ...rest, FEATURE_RAZORPAY: "false", SMTP_URL: "" })).toThrow(/SMTP_URL/);
+    expect(() => parseEnv(rest)).toThrow(/RAZORPAY_KEY_ID/);
+  });
+});
