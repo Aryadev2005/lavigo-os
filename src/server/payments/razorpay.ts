@@ -111,11 +111,20 @@ class FakeGateway implements PaymentGateway {
   }
 }
 
+/** FEATURE_RAZORPAY=false in production: no links; staff record payments manually. */
+class DisabledGateway implements PaymentGateway {
+  readonly mode = "fake" as const;
+  async createPaymentLink(): Promise<CreatedLink> {
+    throw new Error("Online payments are switched off; record the payment manually");
+  }
+}
+
 let gateway: PaymentGateway | undefined;
 
 export function getPaymentGateway(): PaymentGateway {
-  gateway ??=
-    env.providers.razorpay === "real"
+  gateway ??= !env.FEATURE_RAZORPAY && env.isProd
+    ? new DisabledGateway()
+    : env.providers.razorpay === "real"
       ? new RazorpayGateway(env.RAZORPAY_KEY_ID!, env.RAZORPAY_KEY_SECRET!)
       : new FakeGateway();
   return gateway;

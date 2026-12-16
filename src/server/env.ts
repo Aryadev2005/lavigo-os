@@ -23,6 +23,11 @@ const optionalBool = z
   .preprocess(emptyToUndefined, z.enum(["true", "false", "1", "0"]).optional())
   .transform((v) => (v === undefined ? undefined : v === "true" || v === "1"));
 
+/** Feature flag that is on unless explicitly "false"/"0". */
+const onByDefault = z
+  .preprocess(emptyToUndefined, z.enum(["true", "false", "1", "0"]).optional())
+  .transform((v) => v !== "false" && v !== "0");
+
 const schema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   APP_URL: z.url().default("http://localhost:3000"),
@@ -56,9 +61,9 @@ const schema = z.object({
   IG_ACCESS_TOKEN: optionalString,
   FEATURE_INSTAGRAM: boolString,
   /** Default on. Set false to run production without WhatsApp (no keys needed, webhook 404s, sends blocked). */
-  FEATURE_WHATSAPP: z
-    .preprocess(emptyToUndefined, z.enum(["true", "false", "1", "0"]).optional())
-    .transform((v) => v !== "false" && v !== "0"),
+  FEATURE_WHATSAPP: onByDefault,
+  /** Default on. Set false to run production without Razorpay (no keys needed, no payment links, webhook 404s; record payments manually). */
+  FEATURE_RAZORPAY: onByDefault,
   /**
    * Production demo only: allow the fake adapters (WhatsApp, Razorpay, SMTP, storage) for any
    * provider whose keys are unset, instead of refusing to boot. Never set on a real deployment.
@@ -133,7 +138,10 @@ export function parseEnv(source: Record<string, string | undefined> = process.en
 
   for (const [provider, keys] of Object.entries(PROVIDER_KEYS) as [Provider, readonly (keyof RawEnv)[]][]) {
     const allSet = keys.every(has);
-    if ((provider === "instagram" && !raw.FEATURE_INSTAGRAM) || (provider === "whatsapp" && !raw.FEATURE_WHATSAPP)) {
+    if (
+      (provider === "instagram" && !raw.FEATURE_INSTAGRAM) || (provider === "whatsapp" && !raw.FEATURE_WHATSAPP) ||
+      (provider === "razorpay" && !raw.FEATURE_RAZORPAY)
+    ) {
       providers[provider] = allSet ? "real" : "fake";
       continue;
     }
