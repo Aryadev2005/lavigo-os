@@ -68,3 +68,13 @@ describe("FEATURE_SANDBOX (INB-3)", () => {
     expect(parseEnv({ ...dev, FEATURE_SANDBOX: "false" }).FEATURE_SANDBOX).toBe(false);
   });
 });
+
+describe("FEATURE_WHATSAPP=false", () => {
+  it("boots in production without any WhatsApp/Meta keys; other providers stay strict", () => {
+    const { META_APP_SECRET: _a, GRAPH_API_VERSION: _b, WA_PHONE_NUMBER_ID: _c, WA_ACCESS_TOKEN: _d, WA_VERIFY_TOKEN: _e, ...rest } = PROD;
+    const env = parseEnv({ ...rest, FEATURE_WHATSAPP: "false" });
+    expect(env.FEATURE_WHATSAPP).toBe(false);
+    expect(() => parseEnv({ ...rest, FEATURE_WHATSAPP: "false", RAZORPAY_KEY_ID: "" })).toThrow(/RAZORPAY_KEY_ID/);
+    expect(() => parseEnv(rest)).toThrow(/META_APP_SECRET/);
+  });
+});

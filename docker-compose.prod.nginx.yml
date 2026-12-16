@@ -1,0 +1,11 @@
+# Overlay for a host that already runs nginx (TLS via certbot): Caddy is not started, and web is
+# published on loopback only. nginx MUST set X-Forwarded-For to $remote_addr (overwrite, not append):
+# the login rate limit reads the last hop (see docker/Caddyfile and src/server/auth.ts).
+#
+#   docker compose -f docker-compose.prod.yml -f docker-compose.prod.nginx.yml --env-file .env.prod up -d --wait
+services:
+  caddy:
+    profiles: ["caddy"]
+  web:
+    ports:
+      - "127.0.0.1:3000:3000"
